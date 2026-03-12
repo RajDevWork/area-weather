@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Weather Dashboard</title>
+
+<link rel="stylesheet" href="/css/style.css">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+/>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1 class="city">
+📍 <%= weather.name %>, <%= weather.sys.country %>
+</h1>
+
+<div class="main-card">
+
+<img
+src="https://openweathermap.org/img/wn/<%= weather.weather[0].icon %>@2x.png"
+/>
+
+<h2><%= weather.main.temp %>°C</h2>
+
+<p class="desc"><%= weather.weather[0].description %></p>
+
+<p>Feels like: <%= weather.main.feels_like %>°C</p>
+
+</div>
+
+
+<!-- Weather Info Cards -->
+
+<div class="cards">
+
+<div class="card">
+<i class="fa-solid fa-droplet"></i>
+<h4>Humidity</h4>
+<p><%= weather.main.humidity %>%</p>
+</div>
+
+<div class="card">
+<i class="fa-solid fa-wind"></i>
+<h4>Wind</h4>
+<p><%= weather.wind.speed %> m/s</p>
+</div>
+
+<div class="card">
+<i class="fa-solid fa-gauge"></i>
+<h4>Pressure</h4>
+<p><%= weather.main.pressure %> hPa</p>
+</div>
+
+<div class="card">
+<i class="fa-solid fa-temperature-high"></i>
+<h4>Max Temp</h4>
+<p><%= weather.main.temp_max %>°C</p>
+</div>
+
+<div class="card">
+<i class="fa-solid fa-temperature-low"></i>
+<h4>Min Temp</h4>
+<p><%= weather.main.temp_min %>°C</p>
+</div>
+
+</div>
+
+
+<!-- Temperature Chart -->
+
+<div class="chart-section">
+
+<h2>Temperature Forecast</h2>
+
+<canvas id="tempChart"></canvas>
+
+</div>
+
+</div>
+
+
+<script>
+
+const temps =
+<%- JSON.stringify(forecast.map(f => f.main.temp)) %>
+
+const labels =
+<%- JSON.stringify(forecast.map((f,i)=>`T${i+1}`)) %>
+
+const ctx = document.getElementById("tempChart")
+
+new Chart(ctx,{
+type:"line",
+data:{
+labels:labels,
+datasets:[{
+label:"Temperature °C",
+data:temps,
+borderWidth:3,
+tension:0.4
+}]
+},
+options:{
+responsive:true
+}
+})
+
+</script>
+
+</body>
+</html>

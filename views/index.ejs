@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Weather Dashboard</title>
+
+<link rel="stylesheet" href="/css/style.css">
+
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1 class="title">🌤 Weather Dashboard</h1>
+
+<div class="search-box">
+
+<input
+type="text"
+id="cityInput"
+placeholder="Search city..."
+>
+
+<button onclick="getWeather()">Search</button>
+
+</div>
+
+
+<!-- MAIN WEATHER -->
+
+<div id="weatherMain" class="main-weather"></div>
+
+
+<!-- WEATHER CARDS -->
+
+<div id="weatherCards" class="cards"></div>
+
+
+<!-- CHART -->
+
+<div class="chart-section">
+
+<canvas id="tempChart"></canvas>
+
+</div>
+
+</div>
+
+
+<script>
+
+async function getWeather(){
+
+const city = document.getElementById("cityInput").value
+
+try{
+
+const res = await axios.post("/weather",{city})
+
+const weather = res.data.weather
+const forecast = res.data.forecast
+
+
+// MAIN CARD
+
+document.getElementById("weatherMain").innerHTML =
+
+`
+<div class="main-card">
+
+<h2>${weather.name}</h2>
+
+<img src="https://openweathermap.org/img/wn/${weather.weather[0].icon}@2x.png">
+
+<h1>${weather.main.temp}°C</h1>
+
+<p>${weather.weather[0].description}</p>
+
+<p>Feels like ${weather.main.feels_like}°C</p>
+
+</div>
+`
+
+
+// INFO CARDS
+
+document.getElementById("weatherCards").innerHTML =
+
+`
+<div class="card">
+Humidity
+<h3>${weather.main.humidity}%</h3>
+</div>
+
+<div class="card">
+Wind
+<h3>${weather.wind.speed} m/s</h3>
+</div>
+
+<div class="card">
+Pressure
+<h3>${weather.main.pressure}</h3>
+</div>
+
+<div class="card">
+Max Temp
+<h3>${weather.main.temp_max}°C</h3>
+</div>
+
+<div class="card">
+Min Temp
+<h3>${weather.main.temp_min}°C</h3>
+</div>
+`
+
+
+// CHART
+
+const temps = forecast.map(f=>f.main.temp)
+const labels = forecast.map((f,i)=>`T${i+1}`)
+
+const ctx = document.getElementById("tempChart")
+
+new Chart(ctx,{
+
+type:"line",
+
+data:{
+labels:labels,
+datasets:[{
+label:"Temperature",
+data:temps,
+borderWidth:3,
+tension:0.4
+}]
+}
+
+})
+
+
+}catch(err){
+
+alert("City not found")
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
